@@ -14,12 +14,14 @@
 #                        do home trocado por __HOME__, porque o usuário pode ter outro nome lá
 #   mcp.json             o ~/.mcp.json do home — servidores de projeto do diretório ~
 #   settings.local.json  permissões e env locais do Claude (ARTIGOS_EMAIL entre eles)
-#   ai_env               ~/.ai_env, as chaves que o .profile dos dotfiles exporta
+#   ai_env               ~/.ai_env, as chaves que o .profile dos dotfiles exporta; desde 28/11/2026,
+#                        também o ID e a chave do cliente próprio do rclone (scripts/rclone_gdrive.sh)
 #   fonts/lora/*.ttf     a Lora, a única fonte do pipeline que não vem do apt
 #
 # O que NÃO entra, de propósito: ~/.claude/.credentials.json (o login do Claude se refaz em um
 # minuto, e um token copiado passa a valer por duas máquinas), a credencial do gh (idem), o
-# rclone (o Drive se abre no navegador) e a memória do Claude (projects/, por máquina por desenho).
+# token do rclone (cada máquina autoriza o seu, com `scripts/rclone_gdrive.sh trocar`, que lê o
+# ID e a chave do ai_env) e a memória do Claude (projects/, por máquina por desenho).
 #
 # Cada item só entra se existir aqui; o relatório do fim diz o que foi empacotado.
 set -euo pipefail

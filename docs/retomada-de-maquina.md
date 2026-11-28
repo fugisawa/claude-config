@@ -122,7 +122,11 @@ as apostilas, os manuais de método e o plano, para qualquer aparelho com navega
 - **Credenciais do Claude e do `gh`.** Refazer o login leva um minuto; um token copiado passa a
   valer em duas máquinas, e revogar vira adivinhação.
 - **O `rclone` e o Drive.** O laptop não precisa dele: o Drive se abre no navegador e os PDFs
-  já vêm no clone.
+  já vêm no clone. Na máquina que sincroniza o Drive, o token não viaja: desde 28/11/2026 o
+  `gdrive:` usa o cliente próprio do projeto `rclone-daniel`, cujo ID e chave vão no `ai_env`
+  do pacote, e cada máquina autoriza o seu com `scripts/rclone_gdrive.sh trocar`. O gancho
+  `hooks/rclone-gdrive-check.sh` avisa no início da sessão quando falta trocar ou quando a
+  autorização, que vence a cada 7 dias enquanto o app está em teste, precisa de renovação.
 - **As skills `gsd-*`.** São instaladas por máquina (`npx get-shit-done-cc@1.42.3`) e a linha
   está descontinuada; a migração é decisão a tomar nas máquinas de uma vez, registrada em
   [`skills-inventory.md`](skills-inventory.md). O laptop vive sem elas.

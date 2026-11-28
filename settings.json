@@ -69,6 +69,12 @@
             "command": "python3 ~/.claude/scripts/definir_email_artigos.py --gancho",
             "timeout": 5,
             "statusMessage": "ambiente: ARTIGOS_EMAIL está definido nesta máquina?"
+          },
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/rclone-gdrive-check.sh",
+            "timeout": 10,
+            "statusMessage": "rclone: o gdrive: precisa de troca ou de renovação?"
           }
         ]
       }
