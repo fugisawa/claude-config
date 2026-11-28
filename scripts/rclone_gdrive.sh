@@ -7,8 +7,14 @@
 # que ninguém lembraria sozinho, e o pedido foi "deixa programado":
 #
 #   1. TROCAR o identificador na outra máquina, porque o rclone.conf não passa pelo git;
-#   2. RENOVAR a autorização a cada 7 dias, porque o app está em modo de teste, e o Google
+#   2. RENOVAR a autorização a cada 7 dias, porque o app estava em modo de teste, e o Google
 #      derruba o token de app em teste depois de uma semana.
+#
+# O app foi PUBLICADO ("In production") em 28/11/2026, às 19h54, com a página inicial e a de
+# privacidade em fugisawa.github.io, que o Google passou a exigir para publicar. Daí em diante o
+# token não vence mais; mas o token emitido ANTES da publicação continua com o prazo de 7 dias, e
+# só uma nova autorização o troca. Por isso a conferência compara a data da última autorização
+# com PUBLICADO_EM: autorização posterior é silêncio, anterior pede uma reautorização (uma vez).
 #
 # Autorizar exige o navegador e um clique do Daniel; isso nenhum script faz por ele. O que se
 # programa é o resto: lembrar na hora certa (o gancho `hooks/rclone-gdrive-check.sh`, no início
@@ -22,7 +28,7 @@
 # Uso:
 #   rclone_gdrive.sh verificar   # sem rede; imprime o que fazer, ou nada se está tudo certo
 #   rclone_gdrive.sh trocar      # põe o identificador próprio no gdrive: e autoriza
-#   rclone_gdrive.sh autorizar   # renova a autorização (a cada 7 dias, enquanto em teste)
+#   rclone_gdrive.sh autorizar   # renova a autorização (com o app publicado, uma vez por máquina)
 #   rclone_gdrive.sh guardar     # copia o ID e a chave do rclone.conf para o ~/.ai_env
 #
 # Nas perguntas do rclone: "Use web browser…?" → y; "Shared Drive (Team Drive)?" → n.
@@ -32,7 +38,7 @@ REMOTO=gdrive
 MARCA="$HOME/.config/rclone/gdrive-autorizado-em"
 AI_ENV="$HOME/.ai_env"
 VALIDADE_DIAS=7
-AVISO_DIAS=6
+PUBLICADO_EM="2026-11-28T19:54:00-03:00"   # o app saiu do modo de teste
 
 tem_remoto() {
   command -v rclone >/dev/null 2>&1 && rclone listremotes 2>/dev/null | grep -qx "$REMOTO:"
@@ -90,14 +96,22 @@ verificar() {
     echo "rclone: o remoto gdrive: desta máquina ainda usa o identificador compartilhado do Google, que será desligado em 2026. No terminal: ~/.claude/scripts/rclone_gdrive.sh trocar"
     return 0
   fi
-  local dias
+  local dias quando publicado
   dias=$(dias_desde_autorizacao)
   if [ -z "$dias" ]; then
-    echo "rclone: não há registro de quando o gdrive: desta máquina foi autorizado, e a autorização vence a cada $VALIDADE_DIAS dias. Para renovar e registrar: ~/.claude/scripts/rclone_gdrive.sh autorizar"
-  elif [ "$dias" -ge "$VALIDADE_DIAS" ]; then
+    echo "rclone: não há registro de quando o gdrive: desta máquina foi autorizado. Autorize uma vez, para o token do app publicado, que não vence: ~/.claude/scripts/rclone_gdrive.sh autorizar"
+    return 0
+  fi
+  quando=$(date -d "$(cat "$MARCA")" +%s 2>/dev/null)
+  publicado=$(date -d "$PUBLICADO_EM" +%s)
+  if [ "$quando" -ge "$publicado" ]; then
+    return 0   # token do app publicado: não vence
+  fi
+  # token emitido em modo de teste: vale 7 dias, e a reautorização o troca pelo definitivo
+  if [ "$dias" -ge "$VALIDADE_DIAS" ]; then
     echo "rclone: a autorização do gdrive: venceu (há $dias dias); o Drive não responde até renovar. No terminal: ~/.claude/scripts/rclone_gdrive.sh autorizar"
-  elif [ "$dias" -ge "$AVISO_DIAS" ]; then
-    echo "rclone: a autorização do gdrive: vence amanhã (há $dias dias). No terminal: ~/.claude/scripts/rclone_gdrive.sh autorizar"
+  else
+    echo "rclone: o app do gdrive: foi publicado, mas o token desta máquina é de antes da publicação e vence em $((VALIDADE_DIAS - dias)) dia(s). Uma reautorização o troca por um que não vence: ~/.claude/scripts/rclone_gdrive.sh autorizar"
   fi
 }
 
