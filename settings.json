@@ -95,6 +95,12 @@
     "code-simplifier@claude-plugins-official": true,
     "obsidian@obsidian-skills": true
   },
+  "deniedMcpServers": [
+    { "serverName": "25aa42a0-2488-454f-bf39-e5bcc0af84a3" },
+    { "serverName": "ad5ebdaf-f2f5-42b0-b05d-4f70372bed4d" },
+    { "serverName": "a081cf4c-7efb-404d-baca-af30268e40ac" },
+    { "serverName": "plugin:exa:exa" }
+  ],
   "extraKnownMarketplaces": {
     "everything-claude-code": {
       "source": {

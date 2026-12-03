@@ -10,6 +10,7 @@
 ## MCPs e recursos próprios (inventário, jul/2026)
 
 - `anki` — cria e revisa flashcards respeitando o FSRS (exige Anki aberto). `mcp-brasil` — 70 fontes públicas BR via 7 tools de entrada; comece sempre por `search_tools`. `youtube-transcript` — legendas de aula em vídeo. Detalhes e limites de cada fonte pública: skill `legislacao-br`.
+- **Exa, Tavily e Context7 chegam por três vias, e só a local vale no Claude Code** (02/12/2026). A via local é o `mcpServers` do `~/.claude.json`, que dá os nomes `mcp__exa__*`, `mcp__tavily__*` e `mcp__context7__*` — os únicos que agentes e skills citam. As outras duas vêm da conta e só o aplicativo de desktop as injeta: os conectores, que entram nomeados pelo identificador (`25aa42a0…` é o Exa, `ad5ebdaf…` o Tavily, `a081cf4c…` o Context7), e o servidor do plugin `exa`. O `deniedMcpServers` do `settings.json` recusa essas quatro cópias dentro do Claude Code e não toca no chat, onde os conectores seguem ligados. Confere-se numa sessão nova: não pode haver ferramenta `mcp__<identificador>__*` desses três nem `mcp__plugin_exa_exa__*`. Se a cópia local de um deles falhar numa máquina, tira-se da lista só a entrada dele.
 - Custo/uso da sessão: `bunx ccusage` (histórico) e `ccost` (inclui estimativa de rate-limit).
 - **Nunca cite dispositivo legal, artigo ou acórdão de memória** — resolva a fonte pela skill `legislacao-br` ou declare que não conferiu.
 - Antes de começar projeto de forecasting/calibração, leia `~/Projects/futebol_forecast` (baseline já medido) — a skill `forecasting-calibration` explica o estado.
