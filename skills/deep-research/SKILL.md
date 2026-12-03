@@ -20,18 +20,21 @@ Systematic methodology for comprehensive research, built around a dual-engine re
 
 Always check whether the Exa and Tavily MCP tools are available (load via `tool_search` if deferred). They are the primary instruments; native `web_search`/`web_fetch` are the fallback when MCPs are unavailable or for quick sanity checks.
 
-**Connected instruments (exact tool IDs):** Exa — `mcp__exa__web_search_exa`, `mcp__exa__web_fetch_exa`. Tavily — `mcp__tavily__tavily_search`, `mcp__tavily__tavily_extract`, `mcp__tavily__tavily_crawl` (now connected at user scope — previously this skill only had the native fallback). Tertiary/fallback: Brave (`mcp__brave-search__brave_web_search`, if keyed) and native `WebSearch`/`WebFetch`.
+**Connected instruments (exact tool IDs):** Exa — `mcp__exa__web_search_exa`, `mcp__exa__web_fetch_exa`, `mcp__exa__agent_run`. Tavily — `mcp__tavily__tavily_search`, `mcp__tavily__tavily_extract`, `mcp__tavily__tavily_crawl`, `mcp__tavily__tavily_map`, `mcp__tavily__tavily_research`. Tertiary/fallback: Brave (`mcp__brave-search__brave_web_search`, if keyed) and native `WebSearch`/`WebFetch`.
+
+**The tool schema loaded in the session is the authority on parameters, not this file.** Both vendors change parameters several times a year, and the MCP tool exposes fewer of them than the API does. If a parameter named here is missing from the schema, the schema wins — drop the parameter instead of retrying. This rule exists because the skill prescribed `topic: news` for months after the connected `tavily_search` stopped accepting it (measured 02/12/2026: its `topic` enum is `general` only, while the Tavily API still accepts `news` and `finance`).
 
 | Need | First choice | Why |
 |------|-------------|-----|
 | Exploratory/conceptual discovery, "find me the best X about Y" | `Exa:web_search_exa` | Neural search excels when precise terms are unknown; finds semantically dense, niche content |
-| Hard facts, news, current events, recency-sensitive | `Tavily:tavily_search` (`topic: news` or `time_range`) | Date/domain filters, news agent, freshness control |
+| Hard facts, news, current events, recency-sensitive | `Tavily:tavily_search` (`time_range`, or `start_date`/`end_date` for an exact window) | Date/domain filters, freshness control |
 | Country-specific content (e.g. Brazilian regulatory/news) | `Tavily:tavily_search` with `country` + `search_depth: advanced` | Country boost only exists on Tavily |
-| Academic papers | `Exa:web_search_exa` (describe the paper) + Tavily with `include_domains` (arxiv.org, scholar, journals) | Exa has a research-paper index; Tavily pins domains |
+| Academic papers | `Exa:web_search_exa` (describe the paper) + Tavily with `include_domains` (arxiv.org, scholar, journals) | Exa indexes 350M publications (API category `publication`, which replaced `research paper` in Jul 2026); Tavily pins domains |
 | Companies / people / personal blogs | `Exa:web_search_exa` with `category:company` / `category:people` / personal-site phrasing | Exa's in-house specialized indexes |
 | Full content of known URLs | `Exa:web_fetch_exa` (batch) or `Tavily:tavily_extract` (`query` reranks chunks; `extract_depth: advanced` for tables/LinkedIn/protected) | Both work; Tavily extract with `query` is more token-efficient for targeted needs |
 | Whole docs site / multi-page source | `Tavily:tavily_crawl` with natural-language `instructions` | Only Tavily crawls |
-| Managed end-to-end research (escalation) | `Tavily:tavily_research` (`mini` for narrow, `pro` for broad) | Multi-angle search + synthesized cited report in one call |
+| Managed end-to-end research (escalation) | `Tavily:tavily_research` (`mini` for narrow, `pro` for broad, `auto` when unsure) | Multi-angle search + synthesized cited report in one call |
+| Multi-step research that must end in a list or a table (list-building, enrichment) | `Exa:agent_run` | Runs to completion and can return schema-validated output; never start a duplicate run for the same task |
 | MCPs unavailable | native `web_search` + `web_fetch` | Fallback |
 
 **Query style differs radically per engine — this matters more than any parameter:**
@@ -56,7 +59,7 @@ Decompose the query into atomic sub-questions; identify dimensions (historical, 
 Fire Exa and Tavily **in parallel on each sub-question** (batch multiple tool calls in a single turn whenever possible):
 
 - Exa: exploratory phrasing, `numResults` 5–10, rely on highlights
-- Tavily: `search_depth: advanced` for high-precision questions, `basic` for landscape; add `topic: news`/`time_range` for recency; `country` for geo-specific
+- Tavily: `search_depth: advanced` for high-precision questions, `basic` for landscape; add `time_range` or `start_date`/`end_date` for recency; `country` for geo-specific
 - Contrarian pass: at least one query per engine targeting criticism/counterarguments
 - Note where the engines *disagree or don't overlap* — that's signal, not noise
 
@@ -66,7 +69,7 @@ After each batch: **distill into 2–4 bullet reflections** (claim + source + co
 
 Based on reflections: follow citation chains (extract the cited primary sources), expert deep-dives (Exa `category:people` / personal sites), data hunting (Tavily `include_domains` on official sources), gap filling, contradiction investigation. Use `tavily_extract` with a targeted `query` or `Exa:web_fetch_exa` to pull full content only from the 3–8 highest-value URLs. For documentation-heavy topics, one `tavily_crawl` of the canonical site often beats ten searches.
 
-**Escalation rule**: if after Phase 2 the topic reveals itself as very broad (5+ substantial subtopics), consider delegating a slice to `Tavily:tavily_research` (model `pro`) and integrating its cited output as one more source — then verify its key claims independently with Exa.
+**Escalation rule**: if after Phase 2 the topic reveals itself as very broad (5+ substantial subtopics), consider delegating a slice to `Tavily:tavily_research` (model `pro`) and integrating its cited output as one more source — then verify its key claims independently with Exa. When the slice is a list to build or a table to fill rather than a report, delegate it to `Exa:agent_run` instead and verify its key rows with Tavily. Either way the delegated output is one more source, never the conclusion.
 
 ### Phase 4: Source Verification
 
@@ -86,8 +89,8 @@ Use `scripts/research_tracker.py` to organize findings if the corpus is large. F
 |------------|----------------|
 | Controversial | Both engines, contrarian queries mandatory, note affiliations |
 | Technical/docs | Exa exploratory + `tavily_crawl` on official docs; version-aware queries |
-| Current events | Tavily `topic: news`, `time_range`; corroborate before asserting |
-| Historical/academic | Exa research-paper phrasing + Tavily `include_domains` academic |
+| Current events | Tavily `time_range` or `start_date`/`end_date`; corroborate before asserting |
+| Historical/academic | Exa scholarly-publication phrasing + Tavily `include_domains` academic |
 | Market/competitive | Exa `category:company` + `category:financial report`; Tavily on sec.gov, IR pages |
 | Brazil-specific | Tavily `country: Brazil` + `search_depth: advanced`; Exa for PT-BR think pieces |
 

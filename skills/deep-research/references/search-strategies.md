@@ -9,7 +9,7 @@ For every research sub-question, write TWO phrasings up front and fire both in t
 | Sub-question | Exa phrasing | Tavily phrasing |
 |---|---|---|
 | Is omega-3 linked to AF risk? | `Recent cardiology meta-analysis on high-dose omega-3 supplementation and atrial fibrillation risk:` | `omega-3 high dose atrial fibrillation risk meta-analysis` (`include_domains` optional: pubmed/journals) |
-| Strix Halo mini-PC market state | `Hands-on review of AMD Strix Halo mini PC for local LLM inference:` | `AMD Strix Halo mini PC release price` (`time_range: month`, `topic: news`) |
+| Strix Halo mini-PC market state | `Hands-on review of AMD Strix Halo mini PC for local LLM inference:` | `AMD Strix Halo mini PC release price` (`time_range: month`) |
 
 Interpretation of overlap:
 - **Both engines converge on the same sources/claims** → strong signal, high confidence
