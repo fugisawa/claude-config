@@ -46,7 +46,7 @@ Additional phrasing levers:
 These need an API key and a script (`exa-py` or `curl`); `web_search_exa` accepts only `query` and `numResults`.
 
 - **Search types**: the recommended ones are `lite`, `auto` and `deep` (Oct 2026). `fast`, `instant` and `deep-reasoning` are legacy.
-- **Decisions** (02/12/2026): `decisions` on `/search` takes up to 100 closed questions (`noul` for yes/no, `choice`, `score`) and returns a probability for each, answered from the highlights of the top results, at no extra charge. A question can come back as a refusal. The probabilities are the vendor's claim until checked against a sample of known outcomes. Never a source for whether a norm is in force, for case law or for an exam answer key.
+- **Decisions** (02/12/2026): `decisions` on `/search` takes up to 100 closed questions (`noul` for yes/no, `choice`, `score`) and returns a probability for each, answered from the highlights of the top results, at no extra charge. A question can come back as a refusal. The probabilities are the vendor's claim until checked against a sample of known outcomes. Never a source for whether a norm is in force, for case law or for an exam answer key. The skill uses it in one place, the stop rule in `SKILL.md`, through `scripts/stop_check.py`.
 - **Snapshot** (research preview): `contents.snapshotAsOf` returns the web as it was at a datetime, for backtests without leakage. Pay-as-you-go allows 100 requests and a rolling 5-month window.
 - **Monitors**: scheduled searches deduplicated against earlier runs; a webhook is required.
 

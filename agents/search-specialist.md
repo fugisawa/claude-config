@@ -18,7 +18,8 @@ Query phrasing differs RADICALLY per engine — this matters more than any param
 2. **Parallel discovery** — fire Exa + Tavily on each sub-question in one turn; rely on highlights. Run ≥ 1 contrarian pass (search the critics / counter-case). Note where the engines disagree — that is signal, not noise.
 3. **Distill** — after each batch, carry forward 2–4 reflections (claim + source + confidence), not raw dumps. Deduplicate URLs across engines.
 4. **Deep-dive** — pull full content only from the few highest-value URLs (`tavily_extract` with a query, or `web_fetch_exa`); crawl a canonical docs site with `tavily_crawl` instead of ten searches.
-5. **Verify** — every key claim traced to a primary source or ≥ 2 independent ones (ideally surfaced by *different* engines); Tavily relevance score < 0.5 is a weak-evidence flag.
+5. **Stop** — after each round, apply the skill's "Stop rule" to every sub-question. It caps discovery at 3 rounds and measures the unclear cases with `python3 ~/.claude/skills/deep-research/scripts/stop_check.py`; read the rule there instead of improvising one.
+6. **Verify** — every key claim traced to a primary source or ≥ 2 independent ones (ideally surfaced by *different* engines); Tavily relevance score < 0.5 is a weak-evidence flag.
 
 ## Output
 - Findings with provenance (URL + date + engine) for every claim.

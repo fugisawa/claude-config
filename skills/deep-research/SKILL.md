@@ -71,6 +71,41 @@ Based on reflections: follow citation chains (extract the cited primary sources)
 
 **Escalation rule**: if after Phase 2 the topic reveals itself as very broad (5+ substantial subtopics), consider delegating a slice to `Tavily:tavily_research` (model `pro`) and integrating its cited output as one more source — then verify its key claims independently with Exa. When the slice is a list to build or a table to fill rather than a report, delegate it to `Exa:agent_run` instead and verify its key rows with Tavily. Either way the delegated output is one more source, never the conclusion.
 
+### Stop rule: when to quit searching a sub-question
+
+Apply it to each sub-question after every discovery round (one round = one Exa + Tavily batch on that sub-question). The first row that matches decides.
+
+| State of the sub-question | Do |
+|---|---|
+| Answered by a primary source, or by ≥2 independent sources | Stop searching. Extract the anchors. |
+| Sources contradict each other on the answer | Do not close it and do not repeat discovery: investigate the contradiction (Phase 3). |
+| 3 rounds done, or two consecutive rounds added no new domain or claim | Stop. Record the gap, with what was tried. |
+| Anything else: "probably answered", answered in part, a single secondary source | Measure it (below) and follow the `action`. |
+
+**Measuring.** `scripts/stop_check.py` runs one paid Exa search (about US$ 0.007) and asks Exa Decisions whether its results answer the sub-question. At most one measurement per sub-question per round, with no retry when it comes back `unmeasured`. A measurement is not a round.
+
+```bash
+python3 ~/.claude/skills/deep-research/scripts/stop_check.py \
+  --question "<the sub-question, as a question>" --query "<Exa page description>" \
+  --round <rounds already run> [--country BR]
+```
+
+| `action` | Do |
+|---|---|
+| `stop` | Stop searching. Extract the `source:` URLs it lists and confirm the claim there. |
+| `search_again` | One more round, changed in substance: the other engine's strength, a domain filter, or the element the results lacked. Never the same query reworded. |
+| `gap` | Stop. Record the gap. |
+| `unmeasured` (no key, Exa failed, question refused) | Decide without the measurement: one more round if fewer than 3 were run, otherwise gap. |
+
+A `warning:` line outranks `stop`. With the conflict warning, the sub-question goes to contradiction work. With the no-primary-source warning, the next round is the one aimed at the official source (Tavily `include_domains`); it counts toward the cap like any other round.
+
+Three limits govern how far to trust the action:
+- It judges the top Exa results for that one query, not the notes gathered so far, so a `gap` after good Tavily findings is overruled by those findings.
+- The probabilities are the vendor's claim and the 0.70 threshold was chosen, not calibrated. Six probes with predictable answers behaved as expected on 04/12/2026; that is a sanity check, not a calibration.
+- `stop` ends the search, never the verification: Phase 4 still applies. It is never a source for whether a norm is in force, for case law or for an exam answer key.
+
+"Be thorough" or "don't stop early" from the user deepens verification and widens the sub-questions; it does not lift the 3-round cap. What the cap leaves open goes into the deliverable as a named gap.
+
 ### Phase 4: Source Verification
 
 For each key claim: traceable to primary source? Confirmed by ≥2 independent sources (ideally surfaced by *different engines*)? Credible contradictions? Current? Bias/conflicts? Tavily relevance `score` < 0.5 is a weak-evidence flag. See `references/source-evaluation.md`.

@@ -26,7 +26,7 @@ Interpretation of overlap:
 
 ## Stop conditions
 
-Stop searching a thread when: (a) two consecutive batches add no new domains or claims, (b) the sub-question is answered with ≥2 independent confirmations, or (c) you've hit ~5 calls on a single sub-question — escalate to extraction/crawl or flag as a gap instead.
+The rule lives in one place: "Stop rule: when to quit searching a sub-question" in `SKILL.md`. It covers the three conditions this section used to list (answered by ≥2 independent sources, two rounds with nothing new, a cap on rounds) and adds the measured check, `scripts/stop_check.py`, for the cases those conditions leave to judgment.
 
 ## Fallback: native web_search / web_fetch only
 
